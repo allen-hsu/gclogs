@@ -1,0 +1,10 @@
+# Compiled binary
+/gclogs
+
+# Exported logs (gclogs -w)
+gclogs-*.log
+
+# Go / editor cruft
+*.test
+*.out
+.DS_Store
