@@ -4,17 +4,9 @@
 Google Cloud. It's built so that **anyone — not just DevOps — can find and read logs**
 without learning the Cloud Logging query language or clicking through the GCP console.
 
-```
-┌ gclogs  GCP log viewer ───────────────────────── project: my-project · [p] change · [?] help ┐
-│ ┌ 1 Cloud Run  2 GCE ─────┐ ┌ api-server  24h  142 lines ··········· ● LIVE  ↓ bottom ─────┐ │
-│ │ ▸ api-server            │ │ 14:03:21 INFO  request handled path=/health status=200       │ │
-│ │   asia-east1            │ │ 14:03:25 WARN  slow query took=812ms                          │ │
-│ │   worker                │ │ 14:03:31 ERROR failed to connect to db: timeout              │ │
-│ │   asia-east1            │ │ …                                                            │ │
-│ └─────────────────────────┘ └──────────────────────────────────────────────────────────────┘ │
-│  ↑↓ resource · / search · s severity · e errors · t time · f live · w export   ? help · q quit │
-└────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
+![gclogs demo](demo.gif)
+
+> The demo above runs on synthetic data — try it yourself with no GCP setup: `gclogs --demo`.
 
 ## Highlights
 
@@ -58,6 +50,7 @@ without learning the Cloud Logging query language or clicking through the GCP co
 go build -o gclogs .
 ./gclogs                       # uses your default project
 ./gclogs -project my-project   # or target a specific project
+./gclogs --demo                # synthetic data, no GCP needed (try it out)
 
 # Or install to your $GOBIN
 go install github.com/allenhsu/gclogs@latest

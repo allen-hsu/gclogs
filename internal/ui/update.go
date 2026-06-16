@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/allenhsu/gclogs/internal/gcp"
 	tea "github.com/charmbracelet/bubbletea"
@@ -135,6 +136,19 @@ func (m Model) updateInner(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.renderLogs()
 		m.vp.SetYOffset(oldOffset + (m.vp.TotalLineCount() - oldTotal))
+		return m, nil
+
+	case demoTailMsg:
+		if m.following && m.demo && m.selected != nil {
+			stick := m.vp.AtBottom()
+			m.demoSeq++
+			m.appendEntries([]gcp.Entry{demoOneEntry(m.selected.Name, time.Now(), m.demoSeq)}, true)
+			m.renderLogs()
+			if stick {
+				m.vp.GotoBottom()
+			}
+			return m, demoTailTickCmd()
+		}
 		return m, nil
 
 	case tailErrMsg:
@@ -322,11 +336,14 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 
 	// Reaching the top auto-loads an older page (dynamic backward paging).
-	if m.vp.AtTop() && !m.loadingOlder && !m.noMoreOlder && m.client != nil &&
+	if m.vp.AtTop() && !m.loadingOlder && !m.noMoreOlder && (m.client != nil || m.demo) &&
 		m.selected != nil && len(m.entries) > 0 {
 		if q, ok := m.currentQuery(); ok {
 			m.loadingOlder = true
 			oldest := m.entries[0].Timestamp
+			if m.demo {
+				return m, tea.Batch(cmd, demoOlderCmd(q, oldest))
+			}
 			return m, tea.Batch(cmd, fetchOlderCmd(m.client, q, oldest, olderFetchLimit))
 		}
 	}
@@ -470,6 +487,14 @@ func (m Model) toggleFollow() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	q, _ := m.currentQuery()
+
+	if m.demo {
+		m.following = true
+		m.focus = focusLogs
+		m.layout()
+		return m, demoTailTickCmd()
+	}
+
 	m.following = true
 	m.entries = nil
 	ctx, cancel := context.WithCancel(context.Background())

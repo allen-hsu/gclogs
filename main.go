@@ -13,7 +13,17 @@ import (
 
 func main() {
 	projectFlag := flag.String("project", "", "GCP project ID (defaults to env or gcloud config)")
+	demoFlag := flag.Bool("demo", false, "run with synthetic data, no GCP access (for demos)")
 	flag.Parse()
+
+	if *demoFlag {
+		p := tea.NewProgram(ui.NewDemo(), tea.WithAltScreen(), tea.WithMouseCellMotion())
+		if _, err := p.Run(); err != nil {
+			fmt.Fprintln(os.Stderr, "error:", err)
+			os.Exit(1)
+		}
+		return
+	}
 
 	project := resolveProject(*projectFlag)
 	if project == "" {

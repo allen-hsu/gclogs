@@ -69,6 +69,9 @@ type Model struct {
 	projectID string
 	client    *gcp.LogClient
 
+	demo    bool // synthetic data mode (no GCP); for demos/recording
+	demoSeq int
+
 	// sidebar
 	tab        gcp.ResourceKind
 	runRes     []gcp.Resource
@@ -145,7 +148,17 @@ func New(projectID string) Model {
 	}
 }
 
+// NewDemo builds a model that runs on synthetic data, with no GCP access.
+func NewDemo() Model {
+	m := New("demo-project")
+	m.demo = true
+	return m
+}
+
 func (m Model) Init() tea.Cmd {
+	if m.demo {
+		return tea.Batch(demoResourcesCmd(gcp.KindCloudRun), demoResourcesCmd(gcp.KindGCE))
+	}
 	return initClientCmd(m.projectID)
 }
 
@@ -217,6 +230,17 @@ func (m *Model) refreshLogs() tea.Cmd {
 	}
 	m.noMoreOlder = false
 	m.loadingOlder = false
+
+	if m.demo {
+		if m.following {
+			m.entries = nil
+			return tea.Batch(demoFetchCmd(q, time.Now()), demoTailTickCmd())
+		}
+		m.loadingLogs = true
+		m.logErr = nil
+		return demoFetchCmd(q, time.Now())
+	}
+
 	if m.following {
 		// restart tail with new filter
 		m.stopTail()
