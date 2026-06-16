@@ -169,3 +169,7 @@ cmd/smoke/               Headless check of the GCP integration (no UI)
 Built with [Bubble Tea](https://github.com/charmbracelet/bubbletea),
 [Bubbles](https://github.com/charmbracelet/bubbles), and
 [Lip Gloss](https://github.com/charmbracelet/lipgloss).
+
+## License
+
+[MIT](LICENSE) © Allen Hsu
